@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://esquadriasuberaba.com.br/sitemap.xml
