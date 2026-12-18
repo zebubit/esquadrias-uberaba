@@ -38,11 +38,16 @@ h1 em{font-style:italic;color:var(--or2)}
 .palco canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .palco canvas:active{cursor:grabbing}
 .cota{position:absolute;left:0;top:0;transform:translate(-50%,-50%);background:var(--or);color:var(--ink);font:700 13px/1 var(--corpo);padding:6px 9px;border-radius:999px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.3)}
-.palco-btns{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.palco-btns{position:absolute;right:10px;bottom:10px;left:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;z-index:4}
+#foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.modo-foto canvas{position:absolute;left:0;top:0;width:auto;height:auto;transform-origin:0 0;pointer-events:none;cursor:default}
+.alca{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid var(--or);background:rgba(255,255,255,.35);box-shadow:0 2px 10px rgba(0,0,0,.5);touch-action:none;cursor:grab;z-index:3;padding:0}
+.alca::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--or)}
+.dica-foto{position:absolute;left:10px;right:10px;top:10px;background:rgba(11,11,12,.82);color:#fff;font-size:14px;padding:9px 13px;border-radius:13px;text-align:center;z-index:4;pointer-events:none}
 .pb{min-height:44px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(11,11,12,.82);color:#fff;font-weight:600;font-size:14.5px;display:inline-flex;align-items:center;gap:8px}
 .pb svg{width:17px;height:17px}
 .pb[aria-pressed="true"]{background:var(--or);color:var(--ink);border-color:transparent}
-.gire{position:absolute;left:10px;bottom:10px;background:rgba(11,11,12,.7);color:#fff;font-size:13px;padding:8px 12px;border-radius:999px;display:flex;gap:7px;align-items:center;pointer-events:none;transition:opacity .4s}
+.gire{position:absolute;left:10px;top:10px;background:rgba(11,11,12,.7);color:#fff;font-size:13px;padding:8px 12px;border-radius:999px;display:flex;gap:7px;align-items:center;pointer-events:none;transition:opacity .4s}
 .gire svg{width:16px;height:16px}
 .gire.some{opacity:0}
 .erro3d{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:#222;font-weight:600}
@@ -101,17 +106,25 @@ footer .zb{color:#e6bd4f;font-weight:700}
 <section class="intro">
   <div class="eyebrow">Simulador 3D</div>
   <h1>Monte sua esquadria e <em>veja como fica</em>.</h1>
-  <p>Escolha o modelo, ajuste as medidas, a cor do alumínio e o vidro. Gire o projeto com o dedo e peça o orçamento dele pelo WhatsApp.</p>
+  <p>Escolha o modelo, ajuste as medidas, a cor do alumínio e o vidro. Gire o projeto com o dedo, veja na foto da sua parede e peça o orçamento pelo WhatsApp.</p>
 </section>
 
 <main class="app">
   <div class="palco" id="palco">
+    <img id="foto" alt="Foto do local enviada por você" hidden>
     <canvas id="c" aria-label="Visualização 3D do projeto. Arraste para girar."></canvas>
+    <button class="alca" type="button" data-i="0" aria-label="Canto de cima à esquerda" hidden></button>
+    <button class="alca" type="button" data-i="1" aria-label="Canto de cima à direita" hidden></button>
+    <button class="alca" type="button" data-i="2" aria-label="Canto de baixo à direita" hidden></button>
+    <button class="alca" type="button" data-i="3" aria-label="Canto de baixo à esquerda" hidden></button>
+    <div class="dica-foto" id="dicaFoto" hidden>Arraste os 4 pontos até os cantos do vão</div>
+    <input id="arq" type="file" accept="image/*" hidden>
     <div class="cota" id="cotaL" hidden></div>
     <div class="cota" id="cotaA" hidden></div>
     <div class="cota" id="cotaP" hidden></div>
     <div class="gire" id="gire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.500 6.200L3 16M3 21v-5h5"/></svg>Arraste para girar</div>
     <div class="palco-btns">
+      <button class="pb" id="bFoto" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg><span id="tFoto">Na minha parede</span></button>
       <button class="pb" id="bCotas" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/></svg>Medidas</button>
       <button class="pb" id="bAbrir" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg><span id="tAbrir">Abrir</span></button>
     </div>
@@ -212,9 +225,10 @@ function ajusta(reset){
 
 /* ---------- 3D ---------- */
 const palco=$('palco'), canvas=$('c');
+let orto,foto=false,marcaAmb=false,pts=[],base=[800,600];
 let renderer,scene,camera,controls,grupo,ok3d=true,aberto=0,alvoAberto=0,moveis=[],cotas=[],verCotas=true,modeloAtual='';
 try{
-  renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 }catch(e){ ok3d=false; $('erro3d').style.display='grid'; canvas.style.display='none'; document.querySelector('.palco-btns').hidden=true; $('gire').hidden=true; }
 
 const tex={};
@@ -233,7 +247,7 @@ function matVidro(){
   const d={incolor:[0xcfe8ee,.2],fume:[0x34383b,.58],verde:[0x8fd0b0,.32]}[S.v];
   return new THREE.MeshPhysicalMaterial({color:d[0],transparent:true,opacity:d[1],roughness:.04,metalness:0,side:THREE.DoubleSide,depthWrite:false});
 }
-function caixa(pai,w,h,d,x,y,z,mat,sombra=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=sombra;m.receiveShadow=true;pai.add(m);return m;}
+function caixa(pai,w,h,d,x,y,z,mat,sombra=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=sombra;m.receiveShadow=true;m.userData.amb=marcaAmb;pai.add(m);return m;}
 function quadro(pai,W,H,t,d,cx,cy,z,mat){ // 4 barras formando um retangulo
   caixa(pai,W,t,d,cx,cy+H/2-t/2,z,mat);caixa(pai,W,t,d,cx,cy-H/2+t/2,z,mat);
   caixa(pai,t,H-2*t,d,cx-W/2+t/2,cy,z,mat);caixa(pai,t,H-2*t,d,cx+W/2-t/2,cy,z,mat);
@@ -259,10 +273,10 @@ function montar(){
     // parede com o vao
     const sh=new THREE.Shape();sh.moveTo(-PW/2,0);sh.lineTo(PW/2,0);sh.lineTo(PW/2,PH);sh.lineTo(-PW/2,PH);sh.closePath();
     const fu=new THREE.Path();fu.moveTo(-W/2,y0);fu.lineTo(W/2,y0);fu.lineTo(W/2,y0+H);fu.lineTo(-W/2,y0+H);fu.closePath();sh.holes.push(fu);
-    const pm=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:esp,bevelEnabled:false}),parede);pm.position.z=-esp;pm.castShadow=true;pm.receiveShadow=true;grupo.add(pm);
+    const pm=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:esp,bevelEnabled:false}),parede);pm.position.z=-esp;pm.castShadow=true;pm.receiveShadow=true;pm.userData.amb=true;grupo.add(pm);
     // piso interno e paisagem la fora
-    const piso=new THREE.Mesh(new THREE.PlaneGeometry(PW,5),new THREE.MeshStandardMaterial({map:texPiso(),roughness:.8}));piso.rotation.x=-Math.PI/2;piso.position.set(0,0,2.5);piso.receiveShadow=true;grupo.add(piso);
-    const ceu=new THREE.Mesh(new THREE.PlaneGeometry(PW*3,PH*2.2),new THREE.MeshBasicMaterial({map:texCeu()}));ceu.position.set(0,PH*.55,-4);grupo.add(ceu);
+    const piso=new THREE.Mesh(new THREE.PlaneGeometry(PW,5),new THREE.MeshStandardMaterial({map:texPiso(),roughness:.8}));piso.rotation.x=-Math.PI/2;piso.position.set(0,0,2.5);piso.receiveShadow=true;piso.userData.amb=true;grupo.add(piso);
+    const ceu=new THREE.Mesh(new THREE.PlaneGeometry(PW*3,PH*2.2),new THREE.MeshBasicMaterial({map:texCeu()}));ceu.position.set(0,PH*.55,-4);ceu.userData.amb=true;grupo.add(ceu);
     // marco e folhas
     const zc=-esp/2,t=.045,cy=y0+H/2;
     quadro(grupo,W,H,t,.11,0,cy,zc,alu);
@@ -289,14 +303,16 @@ function montar(){
     const mapa=(w,h)=>{const m=az1.clone();m.map=texAzulejo().clone();m.map.repeat.set(w/.3,h/.3);m.map.needsUpdate=true;return m;};
     const folga=canto?1:0;
     // fundo, lateral esquerda e (no frontal) lateral direita
+    marcaAmb=true;
     caixa(grupo,W+esp*2+folga,PH,esp,folga/2,PH/2,-P-esp/2,mapa(W+folga,PH));
     caixa(grupo,esp,PH,P+(canto?1:.5),-W/2-esp/2,PH/2,-P/2+(canto?.5:.25),mapa(P+1,PH));
     if(!canto)caixa(grupo,esp,PH,P+.5,W/2+esp/2,PH/2,-P/2+.25,mapa(P+1,PH));
-    const piso=new THREE.Mesh(new THREE.PlaneGeometry(W+2.4,P+2.2),new THREE.MeshStandardMaterial({map:texPiso(),roughness:.6}));piso.rotation.x=-Math.PI/2;piso.position.set(folga/2,0,-P/2+.6);piso.receiveShadow=true;grupo.add(piso);
+    const piso=new THREE.Mesh(new THREE.PlaneGeometry(W+2.4,P+2.2),new THREE.MeshStandardMaterial({map:texPiso(),roughness:.6}));piso.rotation.x=-Math.PI/2;piso.position.set(folga/2,0,-P/2+.6);piso.receiveShadow=true;piso.userData.amb=true;grupo.add(piso);
     // chuveiro
     const cromo=new THREE.MeshStandardMaterial({color:0xc9ccd0,metalness:.8,roughness:.25});
     caixa(grupo,.025,.025,.28,-W/4,2.05,-P+.14,cromo);
-    const ch=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.02,24),cromo);ch.position.set(-W/4,2.03,-P+.28);grupo.add(ch);
+    const ch=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.02,24),cromo);ch.position.set(-W/4,2.03,-P+.28);ch.userData.amb=true;grupo.add(ch);
+    marcaAmb=false;
     // vidros da frente: um fixo e um de correr
     const meio=W/2,e=.008;
     const fixo=caixa(grupo,meio+.03,H-.04,e,-W/2+(meio+.03)/2,H/2,0,vid,false);fixo.renderOrder=2;
@@ -318,6 +334,13 @@ function montar(){
   }
   aplicaCotas();
   // camera: mantem o angulo que a pessoa escolheu, a menos que o modelo tenha mudado
+  if(foto){ // na foto: vista de frente, do tamanho exato do vao
+    const pcy=S.m==='box'?H/2:centro.y;
+    Object.assign(orto,{left:-W/2,right:W/2,top:pcy+H/2,bottom:pcy-H/2});orto.updateProjectionMatrix();
+    let bw=800,bh=Math.round(800*H/W);if(bh>1000){bw=Math.round(bw*1000/bh);bh=1000;}
+    base=[bw,bh];renderer.setPixelRatio(1);renderer.setSize(bw,bh,false);canvas.style.width=bw+'px';canvas.style.height=bh+'px';
+    aplicaCotas();matriz();posMoveis();pede();return;
+  }
   const chave=S.m+S.t,novo=chave!==modeloAtual;modeloAtual=chave;
   const fov=camera.fov*Math.PI/360,asp=camera.aspect;
   const dist=Math.max(raioH/(2*Math.tan(fov)),raioW/(2*Math.tan(fov)*asp));
@@ -328,7 +351,7 @@ function montar(){
   controls.minDistance=dist*.55;controls.maxDistance=dist*1.7;controls.update();
   posMoveis();pede();
 }
-function aplicaCotas(){ if(!grupo)return; grupo.traverse(o=>{if(o.userData.cota)o.visible=verCotas;}); for(const c of cotas)c.el.hidden=!verCotas; }
+function aplicaCotas(){ if(!grupo)return; const v=verCotas&&!foto; grupo.traverse(o=>{if(o.userData.cota)o.visible=v;if(o.userData.amb)o.visible=!foto;}); for(const c of cotas)c.el.hidden=!v; }
 function posMoveis(){ const k=aberto*aberto*(3-2*aberto); for(const m of moveis)m.o.position.x=m.x0+m.dx*k; }
 
 let pedido=false;
@@ -337,23 +360,54 @@ const v3=new THREE.Vector3();
 function quadroAnim(){
   pedido=false;
   if(Math.abs(alvoAberto-aberto)>.001){aberto+=Math.sign(alvoAberto-aberto)*Math.min(.045,Math.abs(alvoAberto-aberto));posMoveis();pede();}
-  renderer.render(scene,camera);
+  renderer.render(scene,foto?orto:camera);
   const w=palco.clientWidth,h=palco.clientHeight;
   for(const c of cotas){ if(c.el.hidden)continue; v3.copy(c.p).project(camera); c.el.style.transform='translate(-50%,-50%) translate('+((v3.x+1)/2*w).toFixed(1)+'px,'+((1-v3.y)/2*h).toFixed(1)+'px)'; c.el.style.visibility=(v3.z<1&&v3.x>-1.05&&v3.x<1.05&&v3.y>-1.05&&v3.y<1.05)?'visible':'hidden'; }
 }
-function tamanho(){ const w=palco.clientWidth,h=palco.clientHeight; if(!w||!h)return; renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+function tamanho(){ if(foto)return; const w=palco.clientWidth,h=palco.clientHeight; if(!w||!h)return; renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
 
 if(ok3d){
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   scene=new THREE.Scene();scene.background=new THREE.Color(0xd9d6d0);
   camera=new THREE.PerspectiveCamera(38,1,.1,60);
+  orto=new THREE.OrthographicCamera(-1,1,1,-1,.1,30);orto.position.set(0,0,6);renderer.setClearColor(0x000000,0);
   scene.add(new THREE.HemisphereLight(0xffffff,0x8a8378,1.5));
   const sol=new THREE.DirectionalLight(0xfff3e0,1.7);sol.position.set(2.5,4.5,4);sol.castShadow=true;sol.shadow.mapSize.set(1024,1024);
   Object.assign(sol.shadow.camera,{left:-5,right:5,top:5,bottom:-2,near:.5,far:14});sol.shadow.bias=-.0006;scene.add(sol);
   controls=new OrbitControls(camera,canvas);controls.enablePan=false;controls.minAzimuthAngle=-1.15;controls.maxAzimuthAngle=1.15;controls.minPolarAngle=.85;controls.maxPolarAngle=1.62;
   controls.addEventListener('change',pede);controls.addEventListener('start',()=>$('gire').classList.add('some'));
-  tamanho();new ResizeObserver(()=>{tamanho();modeloAtual='';montar();}).observe(palco);
+  tamanho();new ResizeObserver(()=>{if(foto){matriz();return;}tamanho();modeloAtual='';montar();}).observe(palco);
 }
+
+/* ---------- foto do local: a esquadria encaixa nos 4 cantos marcados ---------- */
+const alcas=[...document.querySelectorAll('.alca')];
+function adj(m){return [m[4]*m[8]-m[5]*m[7],m[2]*m[7]-m[1]*m[8],m[1]*m[5]-m[2]*m[4],m[5]*m[6]-m[3]*m[8],m[0]*m[8]-m[2]*m[6],m[2]*m[3]-m[0]*m[5],m[3]*m[7]-m[4]*m[6],m[1]*m[6]-m[0]*m[7],m[0]*m[4]-m[1]*m[3]];}
+function mm(a,b){const c=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++){let v=0;for(let k=0;k<3;k++)v+=a[3*i+k]*b[3*k+j];c[3*i+j]=v;}return c;}
+function mv(m,v){return [m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];}
+function bas(q){const m=[q[0].x,q[1].x,q[2].x,q[0].y,q[1].y,q[2].y,1,1,1],v=mv(adj(m),[q[3].x,q[3].y,1]);return mm(m,[v[0],0,0,0,v[1],0,0,0,v[2]]);}
+function matriz(){ // leva o retangulo do canvas ate os 4 pontos (perspectiva)
+  if(!foto||pts.length<4)return;
+  const [w,h]=base,o=[{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}];
+  const t=mm(bas(pts),adj(bas(o))).map((v,i,a)=>v/a[8]);
+  canvas.style.transform='matrix3d('+[t[0],t[3],0,t[6],t[1],t[4],0,t[7],0,0,1,0,t[2],t[5],0,t[8]].join(',')+')';
+  alcas.forEach((a,i)=>{a.style.transform='translate('+pts[i].x+'px,'+pts[i].y+'px)';});
+}
+function modoFoto(liga){
+  foto=liga;palco.classList.toggle('modo-foto',liga);$('foto').hidden=!liga;$('dicaFoto').hidden=!liga;alcas.forEach(a=>a.hidden=!liga);
+  $('bCotas').hidden=liga;$('gire').hidden=liga;$('bFoto').setAttribute('aria-pressed',liga?'true':'false');$('tFoto').textContent=liga?'Voltar ao 3D':'Na minha parede';
+  if(!ok3d)return;
+  controls.enabled=!liga;scene.background=liga?null:new THREE.Color(0xd9d6d0);
+  if(liga){ const pw=palco.clientWidth,ph=palco.clientHeight,r=(S.l/S.a); let w=pw*.6,h=w/r; if(h>ph*.6){h=ph*.6;w=h*r;}
+    const x=(pw-w)/2,y=(ph-h)/2; pts=[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}]; }
+  else{ canvas.style.transform='';canvas.style.width='';canvas.style.height='';tamanho();modeloAtual=''; }
+  montar();
+}
+$('bFoto').onclick=()=>{ if(foto)modoFoto(false); else $('arq').click(); };
+$('arq').onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(!f)return; const u=URL.createObjectURL(f); $('foto').onload=()=>modoFoto(true); $('foto').src=u; e.target.value=''; };
+alcas.forEach((a,i)=>{
+  a.addEventListener('pointerdown',e=>{a.setPointerCapture(e.pointerId);e.preventDefault();});
+  a.addEventListener('pointermove',e=>{ if(!a.hasPointerCapture(e.pointerId))return; const r=palco.getBoundingClientRect(); pts[i]={x:clamp(e.clientX-r.left,0,r.width),y:clamp(e.clientY-r.top,0,r.height)}; matriz(); });
+});
 
 /* ---------- painel ---------- */
 function seg(el,valor,aoMudar){ el.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===valor?'true':'false');b.onclick=()=>aoMudar(b.dataset.v);}); }
